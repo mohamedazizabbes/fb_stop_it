@@ -63,7 +63,9 @@
       }
     }
 
-    for (const element of document.querySelectorAll('[aria-label*="messenger" i]')) {
+    for (const element of document.querySelectorAll(
+      '[aria-label*="messenger" i], [aria-label*="conversation" i], [aria-label*="chat" i]'
+    )) {
       targets.add(element);
     }
 
@@ -74,7 +76,11 @@
     }
 
     for (const dialog of document.querySelectorAll('[role="dialog"]')) {
-      if (dialog.querySelector('[contenteditable="true"][aria-label*="message" i], textarea[placeholder*="message" i]')) {
+      const label = dialog.getAttribute("aria-label") || "";
+      const isMessengerConversation = /\b(messenger|messages?|conversation|chat)\b/i.test(label);
+      const hasComposer = dialog.querySelector('[contenteditable="true"], textarea, input[type="text"]');
+      const hasSendControl = dialog.querySelector('[aria-label*="send" i], [title*="send" i]');
+      if (isMessengerConversation || (hasComposer && hasSendControl)) {
         targets.add(dialog);
       }
     }
