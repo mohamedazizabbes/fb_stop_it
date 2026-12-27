@@ -1,5 +1,7 @@
 (() => {
   const hiddenAttribute = "data-facebook-quiet-hidden";
+  const blurredAttribute = "data-facebook-quiet-blurred";
+  const blurredElements = new Set();
   let enabled = true;
 
   function pauseVideo(video) {
@@ -48,14 +50,89 @@
     }
   }
 
+  function refreshBlur() {
+    if (!enabled || !document.body) {
+      return;
+    }
+
+    const targets = new Set();
+    if (/^\/(?:messages|messenger)(?:\/|$)/i.test(location.pathname)) {
+      const main = document.querySelector('[role="main"]');
+      if (main) {
+        targets.add(main);
+      }
+    }
+
+    for (const element of document.querySelectorAll('[aria-label*="messenger" i]')) {
+      targets.add(element);
+    }
+
+    for (const link of document.querySelectorAll("a[href]")) {
+      if (/^\/messages(?:\/|$)/i.test(link.pathname)) {
+        targets.add(link);
+      }
+    }
+
+    for (const dialog of document.querySelectorAll('[role="dialog"]')) {
+      if (dialog.querySelector('[contenteditable="true"][aria-label*="message" i], textarea[placeholder*="message" i]')) {
+        targets.add(dialog);
+      }
+    }
+
+    const protectedChildren = new Map();
+    for (const target of targets) {
+      let branch = target;
+      let parent = branch.parentElement;
+      while (parent) {
+        if (!protectedChildren.has(parent)) {
+          protectedChildren.set(parent, new Set());
+        }
+        protectedChildren.get(parent).add(branch);
+        if (parent === document.body) {
+          break;
+        }
+        branch = parent;
+        parent = parent.parentElement;
+      }
+    }
+
+    const nextBlurredElements = new Set();
+    for (const [parent, protectedBranches] of protectedChildren) {
+      for (const child of parent.children) {
+        if (!protectedBranches.has(child)) {
+          nextBlurredElements.add(child);
+        }
+      }
+    }
+
+    for (const element of blurredElements) {
+      if (!nextBlurredElements.has(element)) {
+        element.removeAttribute(blurredAttribute);
+      }
+    }
+    for (const element of nextBlurredElements) {
+      element.setAttribute(blurredAttribute, "");
+    }
+
+    blurredElements.clear();
+    for (const element of nextBlurredElements) {
+      blurredElements.add(element);
+    }
+  }
+
   function setEnabled(value) {
     enabled = value;
     if (enabled) {
       process();
+      refreshBlur();
     } else {
       document.querySelectorAll(`[${hiddenAttribute}]`).forEach((element) => {
         element.removeAttribute(hiddenAttribute);
       });
+      for (const element of blurredElements) {
+        element.removeAttribute(blurredAttribute);
+      }
+      blurredElements.clear();
     }
   }
 
@@ -75,6 +152,7 @@
         process(node);
       }
     }
+    refreshBlur();
   }).observe(document, { childList: true, subtree: true });
 
   chrome.storage.local.get({ enabled: true }, (settings) => {
@@ -88,4 +166,5 @@
   });
 
   process();
+  refreshBlur();
 })();

@@ -1,3 +1,9 @@
 [data-facebook-quiet-hidden] {
   display: none !important;
 }
+
+[data-facebook-quiet-blurred] {
+  filter: blur(6px) !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}

@@ -3,7 +3,7 @@ const toggle = document.querySelector("#toggle");
 let enabled = true;
 
 function render() {
-  status.textContent = enabled ? "Quiet mode is on." : "Quiet mode is off.";
+  status.textContent = enabled ? "Focus mode is on." : "Focus mode is off.";
   toggle.textContent = enabled ? "Turn off" : "Turn on";
   toggle.disabled = false;
 }
