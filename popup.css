@@ -1,0 +1,42 @@
+body {
+  width: 260px;
+  margin: 0;
+  color: #1c1e21;
+  font: 14px/1.45 system-ui, sans-serif;
+}
+
+main {
+  padding: 18px;
+}
+
+h1 {
+  margin: 0 0 10px;
+  font-size: 17px;
+}
+
+#status {
+  margin: 0 0 12px;
+}
+
+button {
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #0866ff;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.note {
+  margin: 12px 0 0;
+  color: #606770;
+  font-size: 12px;
+}
