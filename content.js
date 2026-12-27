@@ -2,7 +2,19 @@
   const hiddenAttribute = "data-facebook-quiet-hidden";
   const blurredAttribute = "data-facebook-quiet-blurred";
   const blurredElements = new Set();
+  const composerSelector = [
+    '[contenteditable="true"][aria-label*="message" i]',
+    '[contenteditable="true"][aria-label="Aa" i]',
+    '[contenteditable="true"][data-placeholder*="message" i]',
+    '[role="textbox"][aria-label*="message" i]',
+    '[role="textbox"][aria-label="Aa" i]',
+    'textarea[aria-label*="message" i]',
+    'textarea[placeholder*="message" i]',
+    'input[aria-label*="message" i]',
+    'input[placeholder*="message" i]',
+  ].join(", ");
   let enabled = true;
+  let activeComposer = null;
 
   function pauseVideo(video) {
     if (enabled) {
@@ -55,6 +67,10 @@
       return;
     }
 
+    if (activeComposer && !document.contains(activeComposer)) {
+      activeComposer = null;
+    }
+
     const targets = new Set();
     if (/^\/(?:messages|messenger)(?:\/|$)/i.test(location.pathname)) {
       const main = document.querySelector('[role="main"]');
@@ -85,16 +101,11 @@
       }
     }
 
-    const composerSelector = [
-      '[contenteditable="true"][aria-label*="message" i]',
-      '[contenteditable="true"][data-placeholder*="message" i]',
-      '[role="textbox"][aria-label*="message" i]',
-      'textarea[aria-label*="message" i]',
-      'textarea[placeholder*="message" i]',
-      'input[aria-label*="message" i]',
-      'input[placeholder*="message" i]',
-    ].join(", ");
-    for (const composer of document.querySelectorAll(composerSelector)) {
+    const composers = new Set(document.querySelectorAll(composerSelector));
+    if (activeComposer) {
+      composers.add(activeComposer);
+    }
+    for (const composer of composers) {
       targets.add(composer);
 
       let ancestor = composer.parentElement;
@@ -171,6 +182,24 @@
     (event) => {
       if (enabled && event.target instanceof HTMLVideoElement) {
         pauseVideo(event.target);
+      }
+    },
+    true
+  );
+
+  document.addEventListener(
+    "focusin",
+    (event) => {
+      const target = event.target;
+      if (
+        enabled &&
+        target instanceof Element &&
+        target.matches(
+          '[contenteditable="true"], [role="textbox"], textarea, input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"])'
+        )
+      ) {
+        activeComposer = target;
+        refreshBlur();
       }
     },
     true

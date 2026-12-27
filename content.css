@@ -7,3 +7,10 @@
   pointer-events: none !important;
   user-select: none !important;
 }
+
+[data-facebook-quiet-blurred] [contenteditable="true"],
+[data-facebook-quiet-blurred] [role="textbox"],
+[data-facebook-quiet-blurred] input,
+[data-facebook-quiet-blurred] textarea {
+  pointer-events: auto !important;
+}
