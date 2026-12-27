@@ -1,17 +1,22 @@
 # Facebook Quiet Mode
 
-A Chrome/Edge extension that blurs and disables Facebook content outside
-Messenger, pauses videos, and hides Reels. Use the toolbar button to turn focus
-mode off or back on.
+A Chrome and Edge extension that makes Facebook less distracting while keeping
+Messenger available.
 
-## Install in Chrome or Edge
+## Features
 
-1. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
-2. Turn on **Developer mode**.
-3. Choose **Load unpacked** and select this folder.
-4. Open or refresh Facebook. Focus mode is on by default.
+- Pauses Facebook videos and hides Reels.
+- Blurs and disables the rest of Facebook.
+- Keeps Messenger clear; focusing a text field clears blur from its area.
+- Remembers the on/off setting.
 
-The extension only runs on `facebook.com` and stores its on/off preference in
-the browser. Messenger links and chat panels remain clear and usable. Facebook
-changes its page layout over time, so Reel cards that do not expose a Reel link
-may not be hidden; videos are still paused.
+## Install
+
+1. Open `chrome://extensions` or `edge://extensions`.
+2. Enable **Developer mode**.
+3. Select **Load unpacked** and choose this folder.
+4. Open or refresh Facebook. Focus mode starts on by default.
+
+Use the extension button in the browser toolbar to turn focus mode off or on.
+It only runs on `facebook.com`. Facebook layout changes may affect which Reels
+or Messenger areas it can recognize.
