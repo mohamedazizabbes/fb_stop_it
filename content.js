@@ -85,6 +85,30 @@
       }
     }
 
+    const composerSelector = [
+      '[contenteditable="true"][aria-label*="message" i]',
+      '[contenteditable="true"][data-placeholder*="message" i]',
+      '[role="textbox"][aria-label*="message" i]',
+      'textarea[aria-label*="message" i]',
+      'textarea[placeholder*="message" i]',
+      'input[aria-label*="message" i]',
+      'input[placeholder*="message" i]',
+    ].join(", ");
+    for (const composer of document.querySelectorAll(composerSelector)) {
+      targets.add(composer);
+
+      let ancestor = composer.parentElement;
+      let depth = 0;
+      while (ancestor && ancestor !== document.body && depth < 12) {
+        if (ancestor.querySelector('[aria-label*="send" i], [title*="send" i]')) {
+          targets.add(ancestor);
+          break;
+        }
+        ancestor = ancestor.parentElement;
+        depth++;
+      }
+    }
+
     const protectedChildren = new Map();
     for (const target of targets) {
       let branch = target;
