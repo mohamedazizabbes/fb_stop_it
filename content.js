@@ -205,6 +205,17 @@
     true
   );
 
+  document.addEventListener(
+    "focusout",
+    (event) => {
+      if (event.target === activeComposer) {
+        activeComposer = null;
+        refreshBlur();
+      }
+    },
+    true
+  );
+
   new MutationObserver((mutations) => {
     for (const mutation of mutations) {
       for (const node of mutation.addedNodes) {
